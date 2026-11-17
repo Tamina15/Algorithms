@@ -48,6 +48,7 @@ public class Easy {
      */
     public static int ClimbingStairs(int n) {
         int[] cache = new int[n];
+        cache[0] = 1;
         return climb(n, cache);
     }
 
@@ -62,12 +63,12 @@ public class Easy {
         } else {
             count += cache[n - 1];
         }
-        if (cache[n - 2] == 0) {
-            count += climb(n - 2, cache);
-            cache[n - 2] = count;
-        } else {
-            count += cache[n - 2];
-        }
+//        if (cache[n - 2] == 0) {
+//            count += climb(n - 2, cache);
+//            cache[n - 2] = count;
+//        } else {
+        count += cache[n - 2];
+//        }
         return count;
     }
 
@@ -381,5 +382,6 @@ public class Easy {
     public static void main(String[] args) {
         int[][] matrix = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}, {10, 11, 12}};
         System.out.println(Arrays.deepToString(ReshapeTheMatrix(matrix, 2, 6)));
+        System.out.println(ClimbingStairs(20));
     }
 }

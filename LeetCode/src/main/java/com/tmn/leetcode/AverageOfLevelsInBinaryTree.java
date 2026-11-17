@@ -14,7 +14,7 @@ public class AverageOfLevelsInBinaryTree {
         list.add(root);
         int i = 0, j = i;
         int n = list.size();
-        double sum = 0;
+        int sum = 0;
         while (i < list.size()) {
             TreeNode node = list.get(i++);
             if (node.left != null) {
@@ -25,7 +25,7 @@ public class AverageOfLevelsInBinaryTree {
             }
             sum += node.val;
             if (i == n) {
-                out.add(sum / (n - j));
+                out.add(sum * 1.0 / (n - j));
                 sum = 0;
                 n = list.size();
                 j = i;

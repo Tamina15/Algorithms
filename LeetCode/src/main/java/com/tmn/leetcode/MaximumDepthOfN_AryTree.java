@@ -11,7 +11,7 @@ public class MaximumDepthOfN_AryTree {
         }
         int max = 0;
         for (Node n : root.children) {
-            int m = maxDepth(root);
+            int m = maxDepth(n);
             if (m > max) {
                 max = m;
             }
