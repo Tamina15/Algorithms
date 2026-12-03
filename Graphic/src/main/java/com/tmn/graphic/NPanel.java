@@ -14,7 +14,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 public class NPanel extends JPanel implements NUpdatable {
-
+    
     public int width, height;
     protected double originX, originY;
     protected double oldOriginX, oldOriginY;
@@ -24,12 +24,12 @@ public class NPanel extends JPanel implements NUpdatable {
     private double scale = 1;
     protected double zoomFactor = 1.05, inversedZoomFactor = 1 / zoomFactor, minScale = 0.15, maxScale = 15.3674;
 
-    public NPanel(Dimension d) {
-        this(d.width, d.height);
-    }
-
     public NPanel() {
         this(Toolkit.getDefaultToolkit().getScreenSize());
+    }
+
+    public NPanel(Dimension d) {
+        this(d.width, d.height);
     }
 
     public NPanel(int width, int height) {

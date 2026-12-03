@@ -29,6 +29,7 @@ public class NMain implements Runnable {
     public NMain(NPanel p) {
         this(new NFrame());
         frame.addWindowFocusListener(new WindowAdapter() {
+            @Override
             public void windowGainedFocus(WindowEvent e) {
                 p.requestFocusInWindow();
             }
@@ -55,6 +56,7 @@ public class NMain implements Runnable {
                     LockSupport.parkNanos(sleep);
                 }
             }
+            System.out.println("Draw thread stop");
         });
 
         Thread updateThread = Thread.startVirtualThread(() -> {
@@ -72,8 +74,9 @@ public class NMain implements Runnable {
                 long now = System.nanoTime();
                 accumulator += now - previous;
                 previous = now;
-                while (accumulator >= interval) {
+                if (accumulator >= interval) {
                     nframe.update();
+                    accumulator -= interval;
                 }
 
                 next += interval;
@@ -91,6 +94,7 @@ public class NMain implements Runnable {
                     }
                 }
             }
+            System.out.println("Update thread stop");
         });
         try {
             drawThread.join();
