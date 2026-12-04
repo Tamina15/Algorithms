@@ -5,24 +5,26 @@ import java.awt.geom.Rectangle2D;
 
 public class MovingPoint extends Point2D.Double {
 
+    int id;
     Rectangle2D.Double boundary, collisionBox, range;
     double speedX, speedY;
     double collisionLength;
 
-    public MovingPoint(Point2D position, Point2D speed) {
+    public MovingPoint(int id, Point2D position, Point2D speed) {
+        this.id = id;
         this.x = position.getX();
         this.y = position.getY();
         speedX = speed.getX();
         speedY = speed.getY();
     }
 
-    public MovingPoint(Point2D position, Point2D speed, Rectangle2D.Double boundary) {
-        this(position, speed);
+    public MovingPoint(int id, Point2D position, Point2D speed, Rectangle2D.Double boundary) {
+        this(id, position, speed);
         this.boundary = boundary;
     }
 
-    public MovingPoint(Point2D position, Point2D speed, Rectangle2D.Double boundary, double collisionLength) {
-        this(position, speed, boundary);
+    public MovingPoint(int id, Point2D position, Point2D speed, Rectangle2D.Double boundary, double collisionLength) {
+        this(id, position, speed, boundary);
         this.collisionLength = collisionLength;
 
         double collisionX = position.getX() - collisionLength / 2;
@@ -59,16 +61,31 @@ public class MovingPoint extends Point2D.Double {
     }
 
     public void bounce(Rectangle2D.Double boundary) {
-        if (x <= boundary.getMinX() || x > boundary.getMaxX()) {
-            speedX = -speedX; // Reverse horizontal direction
-        }
-        if (y <= boundary.getMinY() || y > boundary.getMaxY()) {
-            speedY = -speedY; // Reverse horizontal direction
-        }
+        bounce(boundary.getMinX(), boundary.getMinY(), boundary.getMaxX(), boundary.getMaxY());
     }
 
     public boolean collide(MovingPoint other) {
         return collisionBox.intersects(other.collisionBox);
+    }
+
+    @Override
+    public int hashCode() {
+        return id;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final MovingPoint other = (MovingPoint) obj;
+        return other.id == id;
     }
 
 }

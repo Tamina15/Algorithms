@@ -1,10 +1,13 @@
 package com.tmn.graphic;
 
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Toolkit;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -14,7 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 public class NPanel extends JPanel implements NUpdatable {
-    
+
     public int width, height;
     protected double originX, originY;
     protected double oldOriginX, oldOriginY;
@@ -23,6 +26,7 @@ public class NPanel extends JPanel implements NUpdatable {
     protected double currentMouseX, currentMouseY;
     private double scale = 1;
     protected double zoomFactor = 1.05, inversedZoomFactor = 1 / zoomFactor, minScale = 0.15, maxScale = 15.3674;
+    protected NViewPort viewPort;
 
     public NPanel() {
         this(Toolkit.getDefaultToolkit().getScreenSize());
@@ -36,10 +40,41 @@ public class NPanel extends JPanel implements NUpdatable {
         super();
         this.width = width;
         this.height = height;
+
         setPreferredSize(new Dimension(width, height));
         setBackground(Color.BLACK);
         setFocusable(true);
+
+        viewPort = new NViewPort(this.width, this.height);
+
         addMouseListeners();
+        addComponentListener0();
+    }
+
+    private void addComponentListener0() {
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent componentEvent) {
+                Component c = componentEvent.getComponent();
+                if (c instanceof NPanel panel) {
+                    double dx = (getWidth() - panel.width);
+                    double dy = (getHeight() - panel.height);
+                    // need this to work properly
+                    double half_dx = dx / 2;
+                    double half_dy = dy / 2;
+
+                    panel.width = panel.getWidth();
+                    panel.height = panel.getHeight();
+
+                    viewPort.moveOriginal(dx, dy);
+
+                    originX += half_dx;
+                    originY += half_dy;
+
+                    viewPort.center(originX, originY, scale);
+                }
+            }
+        });
     }
 
     private void addMouseListeners() {
@@ -115,6 +150,8 @@ public class NPanel extends JPanel implements NUpdatable {
 
         originX = oldOriginX + dx;
         originY = oldOriginY + dy;
+
+        viewPort.drag(originX, originY, scale);
     }
 
     protected void zoom(MouseWheelEvent e) {
@@ -146,6 +183,8 @@ public class NPanel extends JPanel implements NUpdatable {
         // Move origin so the same world point stays under the mouse
         originX = x - worldX * scale;
         originY = y - worldY * scale;
+
+        viewPort.center(originX, originY, scale);
     }
 
     @Override
