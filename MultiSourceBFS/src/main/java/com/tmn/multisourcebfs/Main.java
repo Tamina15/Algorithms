@@ -13,7 +13,7 @@ public class Main {
 
         public Panel(int width, int height) {
             super(width, height);
-            bfs = new MultiSourceBFS(width, height, 0, 0, width, height);
+            bfs = new MultiSourceBFS(width, height);
             bfs.randomWater(10);
         }
 

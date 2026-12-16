@@ -14,40 +14,23 @@ import java.util.Random;
 public class MultiSourceBFS {
 
     BufferedImage image;
-    int[] pixels, shorts, isWater;
-    int height, width, length, heightScale, widthScale, offsetX, offsetY;
+    int[] shorts, isWater;
+    int height, width, length;
     boolean hasAlphaChannel;
-    byte pixelLength;
     Queue<Integer> queue = new LinkedList<>();
 
     public MultiSourceBFS(int width, int height) {
         this.width = width;
         this.height = height;
-        this.widthScale = width;
-        this.heightScale = height;
         this.length = width * height;
         this.isWater = new int[length];
 
-        image = new BufferedImage(width, height, 1);
-        hasAlphaChannel = image.getAlphaRaster() != null;
-        pixelLength = (byte) (hasAlphaChannel ? 4 : 3);
-        this.pixels = image.getRaster().getPixels(0, 0, width, height, (int[]) null);
+        image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         this.shorts = new int[length];
 
-        pixel = new int[pixelLength];
+        colorsInt = new int[150];
+
         init();
-    }
-
-    public MultiSourceBFS(int width, int height, int offsetX, int offsetY) {
-        this(width, height);
-        this.offsetX = offsetX;
-        this.offsetY = offsetY;
-    }
-
-    public MultiSourceBFS(int width, int height, int offsetX, int offsetY, int widthScale, int heightScale) {
-        this(width, height, offsetX, offsetY);
-        this.widthScale = widthScale;
-        this.heightScale = heightScale;
     }
 
     private void init() {
@@ -81,7 +64,6 @@ public class MultiSourceBFS {
             shorts[x] = blue;
             queue.add(x);
         }
-//        setPixels();
     }
 
     public void randomColor() {
@@ -99,7 +81,7 @@ public class MultiSourceBFS {
     public int[] colorsInt;
 
     public void draw(Graphics2D g2d) {
-        g2d.drawImage(image, offsetX, offsetY, widthScale, heightScale, null);
+        g2d.drawImage(image, 0, 0, null);
     }
 
     private void runOneNode(boolean update) {
@@ -143,18 +125,15 @@ public class MultiSourceBFS {
     }
 
     public void run(int times, boolean update) {
-        if (queue.isEmpty()) {
+        if (isDone()) {
             return;
         }
         for (int i = 0; i < times; i++) {
-            if (!queue.isEmpty()) {
+            if (!isDone()) {
                 runOnce(update);
             } else {
                 break;
             }
-        }
-        if (!update) {
-            setPixels();
         }
     }
 
@@ -162,7 +141,7 @@ public class MultiSourceBFS {
         return queue.isEmpty();
     }
 
-    int[] pixel;
+    private final int[] pixel = new int[3];
 
     private void setPixel(int position) {
         int x = position % width; // width
@@ -176,23 +155,5 @@ public class MultiSourceBFS {
         pixel[pos++] = (argb >> 8 & 0xff);
         pixel[pos++] = (argb & 0xff);
         image.getRaster().setPixel(x, y, pixel);
-    }
-
-    /**
-     * @deprecated use setPixel for better performance
-     */
-    @Deprecated
-    private void setPixels() {
-        for (int i = 0; i < length; i++) {
-            int argb = shorts[i];
-            int pos = i * pixelLength;
-            if (hasAlphaChannel) {
-                pixels[pos++] = (argb >> 24 & 0xff);
-            }
-            pixels[pos++] = (argb >> 16 & 0xff);
-            pixels[pos++] = (argb >> 8 & 0xff);
-            pixels[pos++] = (argb & 0xff);
-        }
-        image.getRaster().setPixels(0, 0, width, height, pixels);
     }
 }
