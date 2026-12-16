@@ -77,14 +77,14 @@ public class Main {
             });
         }
 
+        @Override
         protected void drag(MouseEvent e) {
-            super.drag(e);
-            double dx = ((e.getX() - anchorX));
-            double dy = ((e.getY() - anchorY));
+            double dx = ((e.getX() - transform.getAnchorX()));
+            double dy = ((e.getY() - transform.getAnchorY()));
             if (p != null) {
                 p.setLocation((int) (cp.getX() + dx / getScale()), (int) (cp.getY() + dy / getScale()));
-                originX = oldOriginX;
-                originY = oldOriginY;
+            } else {
+                super.drag(e);
             }
         }
 

@@ -74,12 +74,13 @@ public class Main {
         int[][] parts;
         double[] t;
 
+        @Override
         public void update() {
             if (executor.getActiveCount() > 10) {
                 return;
             }
             for (int[] part : parts) {
-                executor.submit(() -> timedGenNoise(part[4], (int) originX, (int) originY, zoff, part[0], part[1], part[2], part[3]));
+                executor.submit(() -> timedGenNoise(part[4], (int) transform.getOriginX(), (int) transform.getOriginY(), zoff, part[0], part[1], part[2], part[3]));
             }
             zoff += zincrement;
             if (zoff > 1000) {

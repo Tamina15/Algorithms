@@ -7,6 +7,7 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 public class NMain implements Runnable {
@@ -26,7 +27,7 @@ public class NMain implements Runnable {
         });
     }
 
-    public NMain(NPanel p) {
+    public NMain(JPanel p) {
         this(new NFrame());
         frame.addWindowFocusListener(new WindowAdapter() {
             @Override

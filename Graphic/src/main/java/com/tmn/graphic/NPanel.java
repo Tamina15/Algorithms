@@ -10,23 +10,18 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
 import java.awt.event.MouseWheelEvent;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Line2D;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 public class NPanel extends JPanel implements NUpdatable {
 
     public int width, height;
-    protected double originX, originY;
-    protected double oldOriginX, oldOriginY;
-    protected double anchorX, anchorY;
     protected double mouseWorldX, mouseWorldY;
-    protected double currentMouseX, currentMouseY;
-    private double scale = 1;
-    protected double zoomFactor = 1.05, inversedZoomFactor = 1 / zoomFactor, minScale = 0.15, maxScale = 15.3674;
-    protected NViewPort viewPort;
+    protected NTransform transform;
+    protected NViewport viewPort;
 
     public NPanel() {
         this(Toolkit.getDefaultToolkit().getScreenSize());
@@ -45,7 +40,8 @@ public class NPanel extends JPanel implements NUpdatable {
         setBackground(Color.BLACK);
         setFocusable(true);
 
-        viewPort = new NViewPort(this.width, this.height);
+        transform = new NTransform();
+        viewPort = new NViewport(width, height, 1 / 2d);
 
         addMouseListeners();
         addComponentListener0();
@@ -57,21 +53,12 @@ public class NPanel extends JPanel implements NUpdatable {
             public void componentResized(ComponentEvent componentEvent) {
                 Component c = componentEvent.getComponent();
                 if (c instanceof NPanel panel) {
-                    double dx = (getWidth() - panel.width);
-                    double dy = (getHeight() - panel.height);
-                    // need this to work properly
-                    double half_dx = dx / 2;
-                    double half_dy = dy / 2;
-
-                    panel.width = panel.getWidth();
-                    panel.height = panel.getHeight();
-
-                    viewPort.moveOriginal(dx, dy);
-
-                    originX += half_dx;
-                    originY += half_dy;
-
-                    viewPort.center(originX, originY, scale);
+                    int dx = (getWidth() - panel.width);
+                    int dy = (getHeight() - panel.height);
+                    panel.width = getWidth();
+                    panel.height = getHeight();
+                    viewPort.resizeOriginalBy(dx, dy);
+                    viewPort.moveTo(transform);
                 }
             }
         });
@@ -87,10 +74,10 @@ public class NPanel extends JPanel implements NUpdatable {
             }
         });
 
-        addMouseMotionListener(new MouseMotionAdapter() {
+        addMouseMotionListener(new MouseAdapter() {
             @Override
             public void mouseDragged(MouseEvent e) {
-                currentMouse(e);
+                move(e);
                 if (SwingUtilities.isLeftMouseButton(e)) {
                     drag(e);
                 }
@@ -98,7 +85,6 @@ public class NPanel extends JPanel implements NUpdatable {
 
             @Override
             public void mouseMoved(MouseEvent e) {
-                currentMouse(e);
                 move(e);
             }
         });
@@ -107,84 +93,37 @@ public class NPanel extends JPanel implements NUpdatable {
     }
 
     public void resetTransform() {
-        resetScale();
-        resetTranslate();
+        transform.resetTransform();
+        viewPort.moveTo(transform);
     }
 
     public void resetScale() {
-        scale = 1;
+        transform.resetScale();
+        viewPort.moveTo(transform);
     }
 
     public void resetTranslate() {
-        oldOriginX = 0;
-        oldOriginY = 0;
-
-        originX = 0;
-        originY = 0;
-
-        anchorX = 0;
-        anchorY = 0;
-    }
-
-    private void currentMouse(MouseEvent e) {
-        currentMouseX = e.getX();
-        currentMouseY = e.getY();
+        transform.resetTranslate();
+        viewPort.moveTo(transform);
     }
 
     protected void setAnchorPoint(MouseEvent e) {
-        oldOriginX = originX;
-        oldOriginY = originY;
-
-        anchorX = e.getX();
-        anchorY = e.getY();
-    }
-
-    protected void move(MouseEvent e) {
-        mouseWorldX = (currentMouseX - originX) / scale;
-        mouseWorldY = (currentMouseY - originY) / scale;
+        transform.setAnchorPoint(e);
     }
 
     protected void drag(MouseEvent e) {
-        double dx = ((e.getX() - anchorX));
-        double dy = ((e.getY() - anchorY));
+        transform.drag(e);
+        viewPort.moveTo(transform);
+    }
 
-        originX = oldOriginX + dx;
-        originY = oldOriginY + dy;
-
-        viewPort.drag(originX, originY, scale);
+    protected void move(MouseEvent e) {
+        mouseWorldX = (e.getX() - transform.getOriginX()) / transform.getScale();
+        mouseWorldY = (e.getY() - transform.getOriginY()) / transform.getScale();
     }
 
     protected void zoom(MouseWheelEvent e) {
-        double oldScale = scale;
-
-        if (e.getWheelRotation() < 0) {
-            scale *= zoomFactor;
-        } else if (e.getWheelRotation() > 0) {
-            scale *= inversedZoomFactor;
-        }
-
-        if (Math.abs(scale - 1) < 0.04) {
-            scale = 1;
-        } else {
-            scale = Math.clamp(scale, minScale, maxScale);
-        }
-
-        if (scale == oldScale) {
-            return;
-        }
-
-        double x = e.getX();
-        double y = e.getY();
-
-        // World position currently under the mouse
-        double worldX = (x - originX) / oldScale;
-        double worldY = (y - originY) / oldScale;
-
-        // Move origin so the same world point stays under the mouse
-        originX = x - worldX * scale;
-        originY = y - worldY * scale;
-
-        viewPort.center(originX, originY, scale);
+        transform.zoom(e);
+        viewPort.moveTo(transform);
     }
 
     @Override
@@ -196,8 +135,7 @@ public class NPanel extends JPanel implements NUpdatable {
         AffineTransform at = g2d.getTransform();
 
         // Apply scaling
-        g2d.translate(originX, originY);
-        g2d.scale(scale, scale);
+        g2d.transform(transform.getTransform());
 
         draw(g2d);
 
@@ -211,9 +149,20 @@ public class NPanel extends JPanel implements NUpdatable {
     }
 
     public void draw(Graphics2D g2d) {
+        g2d.setColor(Color.white);
+        g2d.fillRect(50, 50, 50, 50);
+        g2d.setColor(Color.green);
+        g2d.drawLine(getWidth() / 2, getHeight() / 2, getWidth() / 2, getHeight() / 2);
+        Line2D l = new Line2D.Double(mouseWorldX, mouseWorldY, mouseWorldX, mouseWorldY);
+        g2d.draw(l);
+        g2d.drawRect(0, 0, getWidth(), getHeight());
+        g2d.setColor(Color.white);
+        g2d.draw(viewPort);
     }
 
     public void drawOriginal(Graphics2D g2d) {
+        g2d.setColor(Color.white);
+        g2d.drawString(transform.toString(), 0, 10);
     }
 
     @Override
@@ -221,11 +170,10 @@ public class NPanel extends JPanel implements NUpdatable {
     }
 
     public double getScale() {
-        return scale;
+        return transform.getScale();
     }
 
     public void setZoomFactor(double zoomFactor) {
-        this.zoomFactor = zoomFactor;
-        inversedZoomFactor = 1 / this.zoomFactor;
+        transform.setZoomFactor(zoomFactor);
     }
 }

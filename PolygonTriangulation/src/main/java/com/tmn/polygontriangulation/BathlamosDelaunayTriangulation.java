@@ -84,7 +84,10 @@ public class BathlamosDelaunayTriangulation implements DelaunayTriangulation {
      * @return an array of points: every triplet denotes the vertices of a triangle in the Delaunay triangulation.
      */
     public List<Point2D> triangulate0(Point2D[] ps) {
-        List<Point2D> pointsList = Arrays.asList(ps);
+        ArrayList<Point2D> pointsList = new ArrayList<>();
+        for (var p : ps) {
+            pointsList.add(p);
+        }
         // Initial sorting of the points
         pointsList.sort((a, b) -> {
             if (a.getX() == b.getX()) {

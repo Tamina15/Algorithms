@@ -33,6 +33,7 @@ public class Main {
         MultiSourceBFS bfs;
         int waitBefore = 150, waitAfter = -1, delay;
 
+        @Override
         public void update() {
             if (waitBefore > 0) {
                 waitBefore--;
