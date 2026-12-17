@@ -16,9 +16,12 @@ public class RBTree {
     boolean rbRed;
 
     Site site;
-    CircleEvent circleEvent;
+    RBTree circleEvent;
     Edge edge;
-
+    
+    RBTree arc;
+    double yCenter;
+    
     public RBTree() {
         root = null;
         rbPrevious = null;
@@ -56,11 +59,13 @@ public class RBTree {
             node.rbLeft = successor;
             parent = node;
         } else {
-            successor.rbPrevious = successor.rbNext = null;
+            successor.rbPrevious = null;
+            successor.rbNext = null;
             this.root = successor;
             parent = null;
         }
-        successor.rbLeft = successor.rbRight = null;
+        successor.rbLeft = null;
+        successor.rbRight = null;
         successor.rbParent = parent;
         successor.rbRed = true;
 
@@ -71,7 +76,8 @@ public class RBTree {
             if (parent == grandpa.rbLeft) {
                 uncle = grandpa.rbRight;
                 if (uncle != null && uncle.rbRed) {
-                    parent.rbRed = uncle.rbRed = false;
+                    parent.rbRed = false;
+                    uncle.rbRed = false;
                     grandpa.rbRed = true;
                     node = grandpa;
                 } else {
@@ -87,7 +93,8 @@ public class RBTree {
             } else {
                 uncle = grandpa.rbLeft;
                 if (uncle != null && uncle.rbRed) {
-                    parent.rbRed = uncle.rbRed = false;
+                    parent.rbRed = false;
+                    uncle.rbRed = false;
                     grandpa.rbRed = true;
                     node = grandpa;
                 } else {
@@ -113,7 +120,8 @@ public class RBTree {
         if (node.rbPrevious != null) {
             node.rbPrevious.rbNext = node.rbNext;
         }
-        node.rbNext = node.rbPrevious = null;
+        node.rbNext = null;
+        node.rbPrevious = null;
         RBTree parent = node.rbParent, left = node.rbLeft, right = node.rbRight, next;
         if (left == null) {
             next = right;
@@ -184,7 +192,8 @@ public class RBTree {
                         sibling = parent.rbRight;
                     }
                     sibling.rbRed = parent.rbRed;
-                    parent.rbRed = sibling.rbRight.rbRed = false;
+                    parent.rbRed = false;
+                    sibling.rbRight.rbRed = false;
                     rbRotateLeft(parent);
                     node = root;
                     break;
@@ -205,7 +214,8 @@ public class RBTree {
                         sibling = parent.rbLeft;
                     }
                     sibling.rbRed = parent.rbRed;
-                    parent.rbRed = sibling.rbLeft.rbRed = false;
+                    parent.rbRed = false;
+                    sibling.rbLeft.rbRed = false;
                     rbRotateRight(parent);
                     node = this.root;
                     break;

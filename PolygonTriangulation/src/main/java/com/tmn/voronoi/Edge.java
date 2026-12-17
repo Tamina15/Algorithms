@@ -14,4 +14,8 @@ public class Edge {
         vB = null;
     }
 
+    @Override
+    public String toString() {
+        return "Edge{" + "lSite=" + lSite + ", rSite=" + rSite + ", vB=" + vB + ", vA=" + vA + '}';
+    }
 }

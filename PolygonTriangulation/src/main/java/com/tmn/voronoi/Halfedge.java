@@ -29,4 +29,10 @@ public class Halfedge {
     public Point2D getEndpoint() {
         return this.edge.lSite == this.site ? this.edge.vB : this.edge.vA;
     }
+
+    @Override
+    public String toString() {
+        return "Halfedge{" + "edge=" + edge + ", angle=" + angle + '}';
+    }
+
 }

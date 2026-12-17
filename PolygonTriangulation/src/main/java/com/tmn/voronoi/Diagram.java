@@ -5,16 +5,22 @@ import java.util.List;
 
 public class Diagram {
 
-    Object site;
+    Site site;
     List<Cell> cells;
     List<Edge> edges;
     List<Point2D> vertices;
     long execTime;
 
-    @Override
-    public String toString() {
-        return "Diagram{" + "site=" + site.toString() + ", cells=" + cells.toString()+ ", edges=" + edges.toString() + ", vertices=" + vertices.toString() + ", execTime=" + execTime + '}';
+    public Diagram() {
     }
 
+    public Diagram(Site site) {
+        this.site = site;
+    }
+
+    @Override
+    public String toString() {
+        return "Diagram{" + "site=" + "" + ", cells=" + cells + ", edges=" + edges + ", vertices=" + vertices + ", execTime=" + execTime + '}';
+    }
 
 }

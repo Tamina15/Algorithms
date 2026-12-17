@@ -26,7 +26,6 @@ public class Cell {
     }
 
     public int prepareHalfedges() {
-        List<Halfedge> halfedges = this.halfedges;
         int iHalfedge = halfedges.size();
         Edge edge;
         while (iHalfedge-- > 0) {
@@ -40,8 +39,8 @@ public class Cell {
     }
 
     public List<Integer> getNeighborIds() {
-        int iHalfedge = halfedges.size();
-        List<Integer> neighbors = new ArrayList<>(iHalfedge);
+        List<Integer> neighbors = new ArrayList<>();
+        int iHalfedge = this.halfedges.size();
         Edge edge;
         while (iHalfedge-- > 0) {
             edge = this.halfedges.get(iHalfedge).edge;
@@ -49,14 +48,12 @@ public class Cell {
                 neighbors.add(edge.lSite.voronoiId);
             } else if (edge.rSite != null && edge.rSite.voronoiId != this.site.voronoiId) {
                 neighbors.add(edge.rSite.voronoiId);
-
             }
         }
         return neighbors;
     }
 
     public Rectangle2D getBbox() {
-        List<Halfedge> halfedges = this.halfedges;
         int iHalfedge = halfedges.size();
         double xmin = Double.POSITIVE_INFINITY;
         double ymin = Double.POSITIVE_INFINITY;
@@ -85,7 +82,6 @@ public class Cell {
     }
 
     public int pointIntersection(double x, double y) {
-        List<Halfedge> halfedges = this.halfedges;
         int iHalfedges = halfedges.size();
         Halfedge halfedge;
         Point2D p0, p1;
@@ -95,7 +91,7 @@ public class Cell {
             p0 = halfedge.getStartpoint();
             p1 = halfedge.getEndpoint();
             r = (y - p0.getY()) * (p1.getX() - p0.getX()) - (x - p0.getX()) * (p1.getY() - p0.getY());
-            if (r == 0) {
+            if (r == 0.0 || Double.isNaN(r)) {
                 return 0;
             }
             if (r > 0) {
@@ -104,4 +100,11 @@ public class Cell {
         }
         return 1;
     }
+
+    @Override
+    public String toString() {
+        return "Cell: " + halfedges;
+    }
+    
+    
 }

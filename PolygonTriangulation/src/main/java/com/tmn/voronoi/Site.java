@@ -15,4 +15,9 @@ public class Site {
         this.voronoiId = -1;
     }
 
+    @Override
+    public String toString() {
+        return "Site{" + "x=" + x + ", y=" + y + ", voronoiId=" + voronoiId + '}';
+    }
+    
 }
