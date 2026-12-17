@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * Port from
  * <a href="https://github.com/gorhill/Javascript-Voronoi/tree/master" target="_blank">Javascript-Voronoi</a>
- * Not completed
  *
  * @author NhatTranMinh
  */
@@ -17,38 +16,19 @@ public class Voronoi {
     List<Point2D> vertices;
     List<Edge> edges;
     List<Cell> cells;
-    Object toRecycle;
-    List<RBTree> beachSectionJunkyard;
-    List<RBTree> circleEventJunkyard;
-    List<Point2D> vertexJunkyard;
-    List<Edge> edgeJunkyard;
-    List<Cell> cellJunkyard;
     RBTree beachLine;
     RBTree circleEvents;
     RBTree firstCircleEvent;
 
     public Voronoi() {
-        vertices = new ArrayList<>(8);
-        edges = new ArrayList<>(8);
-        cells = new ArrayList<>(8);
-        toRecycle = null;
-        beachSectionJunkyard = new ArrayList<>(8);
-        circleEventJunkyard = new ArrayList<>(8);
-        vertexJunkyard = new ArrayList<>(8);
-        edgeJunkyard = new ArrayList<>(8);
-        cellJunkyard = new ArrayList<>(8);
+        vertices = new ArrayList<>();
+        edges = new ArrayList<>();
+        cells = new ArrayList<>();
     }
 
     public void reset() {
         if (beachLine == null) {
             beachLine = new RBTree();
-        }
-        if (beachLine.root != null) {
-            RBTree beachsection = this.beachLine.getFirst(this.beachLine.root);
-            while (beachsection != null) {
-                this.beachSectionJunkyard.add(beachsection);
-                beachsection = beachsection.rbNext;
-            }
         }
         this.beachLine.root = null;
         if (this.circleEvents == null) {
@@ -89,32 +69,13 @@ public class Voronoi {
     }
 
     public Point2D createVertex(double x, double y) {
-        Point2D v = null;
-        if (!vertexJunkyard.isEmpty()) {
-            v = vertexJunkyard.removeLast();
-        }
-        if (v == null) {
-            v = new Point2D.Double(x, y);
-        } else {
-            v.setLocation(x, y);
-        }
+        Point2D v = new Point2D.Double(x, y);
         vertices.add(v);
         return v;
     }
 
     public Edge createEdge(Site lSite, Site rSite, Point2D vA, Point2D vB) {
-        Edge edge = null;
-        if (!edgeJunkyard.isEmpty()) {
-            edge = edgeJunkyard.removeLast();
-        }
-        if (edge == null) {
-            edge = new Edge(lSite, rSite);
-        } else {
-            edge.lSite = lSite;
-            edge.rSite = rSite;
-            edge.vA = null;
-            edge.vB = null;
-        }
+        Edge edge = new Edge(lSite, rSite);
         edges.add(edge);
         if (vA != null) {
             setEdgeStartpoint(edge, lSite, rSite, vA);
@@ -129,16 +90,7 @@ public class Voronoi {
     }
 
     public Edge createBorderEdge(Site lSite, Point2D vA, Point2D vB) {
-        Edge edge = null;
-        if (!edgeJunkyard.isEmpty()) {
-            edge = edgeJunkyard.removeLast();
-        }
-        if (edge == null) {
-            edge = new Edge(lSite, null);
-        } else {
-            edge.lSite = lSite;
-            edge.rSite = null;
-        }
+        Edge edge = new Edge(lSite, null);
         edge.vA = vA;
         edge.vB = vB;
         edges.add(edge);
@@ -162,13 +114,7 @@ public class Voronoi {
     }
 
     public RBTree createBeachsection(Site site) {
-        RBTree beachsection = null;
-        if (!beachSectionJunkyard.isEmpty()) {
-            beachsection = beachSectionJunkyard.removeLast();
-        }
-        if (beachsection == null) {
-            beachsection = new RBTree();
-        }
+        RBTree beachsection = new RBTree();
         beachsection.site = site;
         return beachsection;
     }
@@ -209,7 +155,6 @@ public class Voronoi {
     public void detachBeachsection(RBTree beachsection) {
         detachCircleEvent(beachsection);
         beachLine.rbRemoveNode(beachsection);
-        beachSectionJunkyard.add(beachsection);
     }
 
     public void removeBeachsection(RBTree beachsection) {
@@ -358,13 +303,7 @@ public class Voronoi {
                 y = (ax * hc - cx * ha) / d,
                 ycenter = y + by;
 
-        RBTree circleEvent = null;
-        if (!circleEventJunkyard.isEmpty()) {
-            circleEvent = circleEventJunkyard.removeLast();
-        }
-        if (circleEvent == null) {
-            circleEvent = new RBTree();
-        }
+        RBTree circleEvent = new RBTree();
         circleEvent.arc = arc;
         circleEvent.site = cSite;
         circleEvent.x = x + bx;
@@ -397,13 +336,6 @@ public class Voronoi {
     }
 
     public Cell createCell(Site site) {
-        Cell cell = null;
-        if (!cellJunkyard.isEmpty()) {
-            cell = this.cellJunkyard.removeLast();
-        }
-        if (cell != null) {
-            return cell.init(site);
-        }
         return new Cell(site);
     }
 
@@ -414,7 +346,6 @@ public class Voronoi {
                 this.firstCircleEvent = (RBTree) circleEvent.rbNext;
             }
             this.circleEvents.rbRemoveNode(circleEvent); // remove from RB-tree
-            this.circleEventJunkyard.add(circleEvent);
             arc.circleEvent = null;
         }
     }
@@ -789,7 +720,7 @@ public class Voronoi {
 
     @Override
     public String toString() {
-        return "Voronoi{" + "vertices=" + vertices + ", edges=" + edges + ", cells=" + cells + ", toRecycle=" + toRecycle + ", beachSectionJunkyard=" + beachSectionJunkyard + ", circleEventJunkyard=" + circleEventJunkyard + ", vertexJunkyard=" + vertexJunkyard + ", edgeJunkyard=" + edgeJunkyard + ", cellJunkyard=" + cellJunkyard + ", beachLine=" + beachLine + ", circleEvents=" + circleEvents + ", firstCircleEvent=" + firstCircleEvent + ", epsilon=" + epsilon + ", inverseEpsilon=" + inverseEpsilon + '}';
+        return "Voronoi{" + "vertices=" + vertices + ", edges=" + edges + ", cells=" + cells + ", beachLine=" + beachLine + ", circleEvents=" + circleEvents + ", firstCircleEvent=" + firstCircleEvent + '}';
     }
 
     public static void main(String[] args) {
